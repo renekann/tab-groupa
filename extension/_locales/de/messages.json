@@ -1,0 +1,84 @@
+{
+  "extDescription": {
+    "message": "Gruppiert Tabs direkt in der Chrome-Tableiste automatisch nach Alter (zuletzt genutzt)."
+  },
+  "sectionCurrentGroups": {
+    "message": "Aktuelle Gruppen"
+  },
+  "sectionAgeRules": {
+    "message": "Altersgruppen (ab Alter)"
+  },
+  "btnAddGroup": {
+    "message": "+ Weitere Gruppe"
+  },
+  "optAutoCollapse": {
+    "message": "Alte Gruppen automatisch einklappen"
+  },
+  "optAutoRun": {
+    "message": "Automatisch alle 15 Min. sortieren"
+  },
+  "btnSaveApply": {
+    "message": "Speichern & anwenden"
+  },
+  "btnCloseAll": {
+    "message": "Alle schließen"
+  },
+  "btnConfirmClose": {
+    "message": "Wirklich $COUNT$ schließen?",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "statusClosed": {
+    "message": "$COUNT$ Tabs aus „$NAME$“ geschlossen.",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "name": { "content": "$2" }
+    }
+  },
+  "statusSaving": {
+    "message": "Gespeichert & sortiere..."
+  },
+  "statusUpdated": {
+    "message": "Gruppen aktualisiert."
+  },
+  "statusError": {
+    "message": "Fehler: $MSG$",
+    "placeholders": {
+      "msg": { "content": "$1" }
+    }
+  },
+  "unitHours": {
+    "message": "Std."
+  },
+  "unitDays": {
+    "message": "Tage"
+  },
+  "placeholderGroupName": {
+    "message": "Gruppenname"
+  },
+  "titleRemoveGroup": {
+    "message": "Gruppe entfernen"
+  },
+  "defaultGroupNew": {
+    "message": "Neue Gruppe"
+  },
+  "defaultGroupWeek": {
+    "message": "Diese Woche"
+  },
+  "defaultGroupMonth": {
+    "message": "Letzte 4 Wochen"
+  },
+  "defaultGroupOlder": {
+    "message": "Älter"
+  },
+  "colorBlue": { "message": "Blau" },
+  "colorPurple": { "message": "Lila" },
+  "colorGrey": { "message": "Grau" },
+  "colorYellow": { "message": "Gelb" },
+  "colorOrange": { "message": "Orange" },
+  "colorGreen": { "message": "Grün" },
+  "colorCyan": { "message": "Cyan" },
+  "colorPink": { "message": "Pink" },
+  "colorRed": { "message": "Rot" }
+}

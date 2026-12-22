@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tab Groupa — Automatic Age-Based Tab Groups for Chrome</title>
+  <meta name="description" content="Automatically organizes your Chrome tabs into clean, collapsible age-based tab groups right inside your native tab bar. Open source, 100% local." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --sky: #0ea5e9;
+      --purple: #7c3aed;
+      --slate: #64748b;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .nav-right a { color: var(--muted); font-weight: 500; }
+    .nav-right a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hero {
+      padding: 44px 0 36px;
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 28px;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-muted {
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: default;
+    }
+    .btn-muted:hover { transform: none; }
+
+    /* Interactive Visual Mockup */
+    .showcase {
+      margin: 28px 0 64px;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+    }
+    .mock-window {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .mock-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .traffic {
+      display: flex;
+      gap: 6px;
+    }
+    .traffic span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .sidebar-demo {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid #eef2f6;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .tab-item:hover { background: #f8fafc; }
+    .tab-item.active {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      font-weight: 600;
+    }
+    .tab-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fav {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .tab-age {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+      margin-top: 4px;
+    }
+    .group-header.blue { background: var(--blue); }
+    .group-header.purple { background: var(--purple); }
+    .group-header.grey { background: var(--slate); }
+    .group-children {
+      padding-left: 12px;
+      margin-left: 8px;
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .group-children.collapsed { display: none; }
+    .demo-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* Popup Mockup */
+    .popup-mock {
+      padding: 16px;
+      font-size: 13px;
+    }
+    .popup-h {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 12px 0 6px;
+    }
+    .popup-h:first-child { margin-top: 0; }
+    .p-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .p-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .p-close {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(220, 53, 69, 0.14);
+      color: #dc2626;
+    }
+    .p-rule {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .p-input {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+    }
+    .p-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    section {
+      padding: 36px 0;
+    }
+    h2 {
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+    }
+    .section-lead {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 0 24px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h3 {
+      font-size: 16px;
+      margin: 0 0 6px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .install-box ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+    .install-box li { margin-bottom: 8px; }
+    code {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+      padding: 24px 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="brand" href="#">
+        <img src="icon128.png" alt="Tab Groupa icon" />
+        <span>Tab Groupa</span>
+      </a>
+      <div class="nav-right">
+        <a href="#why" data-t="navWhy">Why</a>
+        <a href="#features" data-t="navFeatures">Features</a>
+        <a href="#install" data-t="navInstall">Install</a>
+        <a href="privacy.html" data-t="navPrivacy">Privacy</a>
+        <a href="https://github.com/renekann/tab-groupa" target="_blank" rel="noopener">GitHub</a>
+        <button id="langBtn" class="lang-btn">DE</button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="pill">
+        <span>Version 1.1.0</span>
+        <span>·</span>
+        <span data-t="pillMeta">Chrome Extension · Open Source · 100% Local</span>
+      </div>
+      <h1 data-t="heroTitle">Keep active tabs on top. Let old tabs fade away.</h1>
+      <p class="lead" data-t="heroLead">
+        Tab Groupa automatically sorts idle tabs into collapsible native Chrome tab groups based on age — right inside your vertical or horizontal tab bar, with zero extra windows.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/renekann/tab-groupa/releases/latest" target="_blank" rel="noopener" data-t="ctaGithub">
+          Download v1.1.0 from GitHub
+        </a>
+        <span class="btn btn-muted" data-t="ctaStore">Chrome Web Store (Coming Soon)</span>
+        <a class="btn btn-secondary" href="https://github.com/renekann/tab-groupa" target="_blank" rel="noopener" data-t="ctaSource">
+          View Source
+        </a>
+      </div>
+    </header>
+
+    <div class="showcase">
+      <div class="showcase-grid">
+        <div class="mock-window">
+          <div class="mock-titlebar">
+            <div class="traffic"><span></span><span></span><span></span></div>
+            <span data-t="mockLeftTitle">Chrome Vertical Tab Bar (Interactive)</span>
+          </div>
+          <div class="sidebar-demo" id="sidebarDemo">
+            <div class="tab-item active"><div class="tab-left"><span class="fav" style="background:#2563eb"></span><span>Linear — Sprint Board</span></div><span class="tab-age" data-t="ageNow">now</span></div>
+            <div class="tab-item"><div class="tab-left"><span class="fav" style="background:#111827"></span><span>GitHub — tab-groupa</span></div><span class="tab-age">2h</span></div>
+            <div class="tab-item"><div class="tab-left"><span class="fav" style="background:#10b981"></span><span>Supabase Dashboard</span></div><span class="tab-age">5h</span></div>
+
+            <div class="group-header blue" data-toggle="g1">
+              <span data-t="gWeek">This Week (2)</span><span>▾</span>
+            </div>
+            <div class="group-children" id="g1">
+              <div class="tab-item promote-demo"><div class="tab-left"><span class="fav" style="background:#f59e0b"></span><span>Chrome TabGroups API Docs</span></div><span class="tab-age">3d</span></div>
+              <div class="tab-item promote-demo"><div class="tab-left"><span class="fav" style="background:#ec4899"></span><span>Figma — Icon Explorations</span></div><span class="tab-age">5d</span></div>
+            </div>
+
+            <div class="group-header purple" data-toggle="g2">
+              <span data-t="gMonth">Last 4 Weeks (2)</span><span>▸</span>
+            </div>
+            <div class="group-children collapsed" id="g2">
+              <div class="tab-item promote-demo"><div class="tab-left"><span class="fav" style="background:#6366f1"></span><span>TypeScript 5.8 Release Notes</span></div><span class="tab-age">12d</span></div>
+              <div class="tab-item promote-demo"><div class="tab-left"><span class="fav" style="background:#14b8a6"></span><span>Flight Deals to Lisbon</span></div><span class="tab-age">19d</span></div>
+            </div>
+
+            <div class="group-header grey" data-toggle="g3">
+              <span data-t="gOlder">Older (1)</span><span>▸</span>
+            </div>
+            <div class="group-children collapsed" id="g3">
+              <div class="tab-item promote-demo"><div class="tab-left"><span class="fav" style="background:#94a3b8"></span><span>Sourdough Bread Recipe</span></div><span class="tab-age">34d</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-window">
+          <div class="mock-titlebar">
+            <div class="traffic"><span></span><span></span><span></span></div>
+            <span data-t="mockRightTitle">Tab Groupa Popup</span>
+          </div>
+          <div class="popup-mock">
+            <div class="popup-h" data-t="pCur">Current Groups</div>
+            <div class="p-bar"><span><span class="p-dot" style="background:#2563eb"></span><span data-t="gWeek">This Week (2)</span></span><span class="p-close" data-t="pClose">Close all</span></div>
+            <div class="p-bar"><span><span class="p-dot" style="background:#7c3aed"></span><span data-t="gMonth">Last 4 Weeks (2)</span></span><span class="p-close" data-t="pClose">Close all</span></div>
+            <div class="p-bar"><span><span class="p-dot" style="background:#64748b"></span><span data-t="gOlder">Older (1)</span></span><span class="p-close" data-t="pClose">Close all</span></div>
+
+            <div class="popup-h" data-t="pRules">Age Groups (from age)</div>
+            <div class="p-rule">
+              <span class="p-input" style="width:46px">24</span>
+              <span class="p-input" style="width:52px" data-t="uHrs">hrs</span>
+              <span class="p-input" style="flex:1" data-t="rWeek">This Week</span>
+              <span class="p-swatch" style="background:#2563eb"></span>
+            </div>
+            <div class="p-rule">
+              <span class="p-input" style="width:46px">7</span>
+              <span class="p-input" style="width:52px" data-t="uDays">days</span>
+              <span class="p-input" style="flex:1" data-t="rMonth">Last 4 Weeks</span>
+              <span class="p-swatch" style="background:#7c3aed"></span>
+            </div>
+            <div class="p-rule">
+              <span class="p-input" style="width:46px">28</span>
+              <span class="p-input" style="width:52px" data-t="uDays">days</span>
+              <span class="p-input" style="flex:1" data-t="rOlder">Older</span>
+              <span class="p-swatch" style="background:#64748b"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-hint" data-t="demoHint">Try it: click any group header on the left to expand/collapse, or click an old tab to watch it jump back to the top.</p>
+    </div>
+
+    <section id="why">
+      <h2 data-t="whyTitle">Why Tab Groupa?</h2>
+      <p class="section-lead" data-t="whyBody">
+        Leaving 80+ tabs open is normal when you juggle projects. Domain-based groupers split a single task across five folders, and separate tab-manager popups just create another inbox you never open. Tab Groupa works quietly inside Chrome’s native tab bar: fresh work stays visible at the top, and untouched tabs gently tuck themselves away by age at the bottom.
+      </p>
+    </section>
+
+    <section id="features">
+      <h2 data-t="featTitle">What it does</h2>
+      <div class="cards">
+        <div class="card">
+          <h3 data-t="f1t">Native Chrome Tab Groups</h3>
+          <p data-t="f1p">Works directly inside Chrome’s built-in vertical or horizontal tab bar. No replacement sidebar, no external window.</p>
+        </div>
+        <div class="card">
+          <h3 data-t="f2t">Instant Top Placement</h3>
+          <p data-t="f2p">Every new, clicked, or reloaded tab jumps straight to the top of your active area. Pinned tabs and your manual groups stay untouched.</p>
+        </div>
+        <div class="card">
+          <h3 data-t="f3t">Custom Rules &amp; Colors</h3>
+          <p data-t="f3p">Add as many age buckets as you like (hours or days), pick Chrome group colors visually, and close an entire stale group in one click.</p>
+        </div>
+        <div class="card">
+          <h3 data-t="f4t">100% Local &amp; Private</h3>
+          <p data-t="f4p">Zero analytics, zero network calls, zero accounts. Runs purely on Chrome’s local APIs in English and German.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 data-t="instTitle">Install in 30 seconds</h2>
+      <div class="install-box">
+        <p style="margin:0" data-t="instIntro">While the Chrome Web Store review is pending, you can install v1.1.0 directly from GitHub:</p>
+        <ol>
+          <li data-t="inst1">Download <code>tab-groupa-v1.1.0.zip</code> from <a href="https://github.com/renekann/tab-groupa/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> and unzip it.</li>
+          <li data-t="inst2">Open <code>chrome://extensions</code> in Google Chrome and enable <strong>Developer mode</strong> (top right).</li>
+          <li data-t="inst3">Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <div>Tab Groupa · v1.1.0 · MIT License · Made by <a href="https://github.com/renekann" target="_blank" rel="noopener">René Kann</a></div>
+      <div class="footer-links">
+        <a href="privacy.html" data-t="navPrivacy">Privacy Policy</a>
+        <a href="https://github.com/renekann/tab-groupa" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/renekann/tab-groupa/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const COPY = {
+      en: {
+        navWhy: "Why", navFeatures: "Features", navInstall: "Install", navPrivacy: "Privacy",
+        pillMeta: "Chrome Extension · Open Source · 100% Local",
+        heroTitle: "Keep active tabs on top. Let old tabs fade away.",
+        heroLead: "Tab Groupa automatically sorts idle tabs into collapsible native Chrome tab groups based on age — right inside your vertical or horizontal tab bar, with zero extra windows.",
+        ctaGithub: "Download v1.1.0 from GitHub",
+        ctaStore: "Chrome Web Store (Coming Soon)",
+        ctaSource: "View Source",
+        mockLeftTitle: "Chrome Vertical Tab Bar (Interactive)",
+        mockRightTitle: "Tab Groupa Popup",
+        ageNow: "now",
+        gWeek: "This Week (2)", gMonth: "Last 4 Weeks (2)", gOlder: "Older (1)",
+        pCur: "Current Groups", pClose: "Close all", pRules: "Age Groups (from age)",
+        uHrs: "hrs", uDays: "days", rWeek: "This Week", rMonth: "Last 4 Weeks", rOlder: "Older",
+        demoHint: "Try it: click any group header on the left to expand/collapse, or click an old tab to watch it jump back to the top.",
+        whyTitle: "Why Tab Groupa?",
+        whyBody: "Leaving 80+ tabs open is normal when you juggle projects. Domain-based groupers split a single task across five folders, and separate tab-manager popups just create another inbox you never open. Tab Groupa works quietly inside Chrome’s native tab bar: fresh work stays visible at the top, and untouched tabs gently tuck themselves away by age at the bottom.",
+        featTitle: "What it does",
+        f1t: "Native Chrome Tab Groups", f1p: "Works directly inside Chrome’s built-in vertical or horizontal tab bar. No replacement sidebar, no external window.",
+        f2t: "Instant Top Placement", f2p: "Every new, clicked, or reloaded tab jumps straight to the top of your active area. Pinned tabs and your manual groups stay untouched.",
+        f3t: "Custom Rules & Colors", f3p: "Add as many age buckets as you like (hours or days), pick Chrome group colors visually, and close an entire stale group in one click.",
+        f4t: "100% Local & Private", f4p: "Zero analytics, zero network calls, zero accounts. Runs purely on Chrome’s local APIs in English and German.",
+        instTitle: "Install in 30 seconds",
+        instIntro: "While the Chrome Web Store review is pending, you can install v1.1.0 directly from GitHub:"
+      },
+      de: {
+        navWhy: "Warum", navFeatures: "Funktionen", navInstall: "Installieren", navPrivacy: "Datenschutz",
+        pillMeta: "Chrome-Extension · Open Source · 100 % lokal",
+        heroTitle: "Aktuelle Tabs oben. Alte Tabs sauber weggeklappt.",
+        heroLead: "Tab Groupa sortiert inaktive Tabs automatisch nach Alter in native Chrome-Tab-Gruppen — direkt in deiner vertikalen oder horizontalen Tableiste, ganz ohne Extra-Fenster.",
+        ctaGithub: "v1.1.0 von GitHub laden",
+        ctaStore: "Chrome Web Store (bald verfügbar)",
+        ctaSource: "Quellcode ansehen",
+        mockLeftTitle: "Chrome Vertikale Tableiste (Interaktiv)",
+        mockRightTitle: "Tab Groupa Popup",
+        ageNow: "jetzt",
+        gWeek: "Diese Woche (2)", gMonth: "Letzte 4 Wochen (2)", gOlder: "Älter (1)",
+        pCur: "Aktuelle Gruppen", pClose: "Alle schließen", pRules: "Altersgruppen (ab Alter)",
+        uHrs: "Std.", uDays: "Tage", rWeek: "Diese Woche", rMonth: "Letzte 4 Wochen", rOlder: "Älter",
+        demoHint: "Ausprobieren: Klicke links auf eine Gruppe zum Auf-/Zuklappen oder auf einen alten Tab — er springt sofort nach oben.",
+        whyTitle: "Warum Tab Groupa?",
+        whyBody: "80+ offene Tabs passieren schnell, wenn man mehrere Projekte parallel jongliert. Domain-Gruppierer zerreißen eine Aufgabe in fünf Ordner, und separate Tab-Manager öffnen nur eine weitere Inbox, in die man nie schaut. Tab Groupa arbeitet leise direkt in Chromes eigener Tableiste: Frisches bleibt oben, Älteres klappt sich unten nach Alter zusammen.",
+        featTitle: "Was es macht",
+        f1t: "Native Chrome-Tab-Gruppen", f1p: "Arbeitet direkt in Chromes vertikaler oder horizontaler Tableiste. Keine Ersatz-Sidebar, kein Extra-Fenster.",
+        f2t: "Sofort nach oben", f2p: "Jeder neue, angeklickte oder neu geladene Tab springt direkt ganz nach oben. Angepinnte Tabs und manuelle Gruppen bleiben unberührt.",
+        f3t: "Eigene Regeln & Farbpicker", f3p: "Beliebig viele Altersgruppen (Stunden oder Tage), visueller Farbpicker und 1-Klick-Schließen pro alter Gruppe.",
+        f4t: "100 % lokal & privat", f4p: "Keine Analytics, keine Server, kein Account. Läuft rein lokal auf Chrome-APIs auf Deutsch und Englisch.",
+        instTitle: "In 30 Sekunden installieren",
+        instIntro: "Bis zur Freigabe im Chrome Web Store kannst du v1.1.0 direkt über GitHub installieren:"
+      }
+    };
+
+    let lang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    const langBtn = document.getElementById("langBtn");
+
+    function applyLang() {
+      const dict = COPY[lang];
+      for (const el of document.querySelectorAll("[data-t]")) {
+        const key = el.getAttribute("data-t");
+        if (dict[key]) el.textContent = dict[key];
+      }
+      langBtn.textContent = lang === "en" ? "DE" : "EN";
+      document.documentElement.lang = lang;
+    }
+
+    langBtn.addEventListener("click", () => {
+      lang = lang === "en" ? "de" : "en";
+      applyLang();
+    });
+
+    // Interactive group collapse/expand
+    for (const h of document.querySelectorAll(".group-header")) {
+      h.addEventListener("click", () => {
+        const target = document.getElementById(h.dataset.toggle);
+        const collapsed = target.classList.toggle("collapsed");
+        h.lastElementChild.textContent = collapsed ? "▸" : "▾";
+      });
+    }
+
+    // Interactive promote-to-top demo
+    const sidebar = document.getElementById("sidebarDemo");
+    for (const item of document.querySelectorAll(".promote-demo")) {
+      item.addEventListener("click", () => {
+        for (const t of sidebar.querySelectorAll(".tab-item")) t.classList.remove("active");
+        item.classList.add("active");
+        item.querySelector(".tab-age").textContent = COPY[lang].ageNow;
+        sidebar.insertBefore(item, sidebar.firstElementChild);
+      });
+    }
+
+    applyLang();
+  </script>
+</body>
+</html>

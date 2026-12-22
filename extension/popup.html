@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    body {
+      width: 340px;
+      margin: 0;
+      padding: 14px;
+    }
+    h1 {
+      font-size: 14px;
+      margin: 0 0 10px;
+    }
+    h2 {
+      font-size: 12px;
+      margin: 12px 0 6px;
+      opacity: 0.75;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .group-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      background: rgba(128, 128, 128, 0.14);
+    }
+    .group-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .close-btn {
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(220, 53, 69, 0.18);
+      color: #e5534b;
+    }
+    .close-btn.confirm {
+      background: #d93025;
+      color: #fff;
+    }
+    .close-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .rule-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+      position: relative;
+    }
+    input[type="number"], input[type="text"], select {
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(128, 128, 128, 0.38);
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+    input[type="number"] { width: 52px; }
+    select.unit { width: 64px; }
+    input[type="text"] { flex: 1; min-width: 90px; }
+    .color-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .color-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(128, 128, 128, 0.35);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s;
+    }
+    .color-btn:hover {
+      transform: scale(1.1);
+    }
+    .color-popover {
+      position: absolute;
+      right: 0;
+      top: 28px;
+      z-index: 20;
+      display: none;
+      grid-template-columns: repeat(5, 22px);
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      background: Canvas;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+    .color-popover.open {
+      display: grid;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+    .swatch.active {
+      outline: 2px solid CanvasText;
+      outline-offset: 1px;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.55;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 3px;
+      line-height: 1;
+    }
+    .del-btn:hover { opacity: 1; }
+    .add-btn {
+      width: 100%;
+      padding: 5px;
+      border-radius: 6px;
+      border: 1px dashed rgba(128, 128, 128, 0.5);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .actions button {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #save {
+      background: #1a73e8;
+      color: #fff;
+    }
+    #status {
+      margin-top: 8px;
+      font-size: 12px;
+      min-height: 16px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tab Groupa</h1>
+
+  <h2 data-i18n="sectionCurrentGroups">Current Groups</h2>
+  <div id="groups"></div>
+
+  <h2 data-i18n="sectionAgeRules">Age Groups (from age)</h2>
+  <div id="rules"></div>
+  <button id="addRule" class="add-btn" data-i18n="btnAddGroup">+ Add group</button>
+
+  <label class="check">
+    <input id="autoCollapse" type="checkbox" />
+    <span data-i18n="optAutoCollapse">Auto-collapse older groups</span>
+  </label>
+
+  <label class="check">
+    <input id="autoRun" type="checkbox" />
+    <span data-i18n="optAutoRun">Auto-sort every 15 min</span>
+  </label>
+
+  <div class="actions">
+    <button id="save" data-i18n="btnSaveApply">Save &amp; apply</button>
+  </div>
+
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

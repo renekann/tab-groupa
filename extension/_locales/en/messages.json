@@ -1,0 +1,84 @@
+{
+  "extDescription": {
+    "message": "Automatically organizes browser tabs into clean, age-based tab groups right inside your Chrome tab bar."
+  },
+  "sectionCurrentGroups": {
+    "message": "Current Groups"
+  },
+  "sectionAgeRules": {
+    "message": "Age Groups (from age)"
+  },
+  "btnAddGroup": {
+    "message": "+ Add group"
+  },
+  "optAutoCollapse": {
+    "message": "Auto-collapse older groups"
+  },
+  "optAutoRun": {
+    "message": "Auto-sort every 15 min"
+  },
+  "btnSaveApply": {
+    "message": "Save & apply"
+  },
+  "btnCloseAll": {
+    "message": "Close all"
+  },
+  "btnConfirmClose": {
+    "message": "Close $COUNT$ tabs?",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "statusClosed": {
+    "message": "Closed $COUNT$ tabs in \"$NAME$\".",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "name": { "content": "$2" }
+    }
+  },
+  "statusSaving": {
+    "message": "Saving & sorting..."
+  },
+  "statusUpdated": {
+    "message": "Groups updated."
+  },
+  "statusError": {
+    "message": "Error: $MSG$",
+    "placeholders": {
+      "msg": { "content": "$1" }
+    }
+  },
+  "unitHours": {
+    "message": "hrs"
+  },
+  "unitDays": {
+    "message": "days"
+  },
+  "placeholderGroupName": {
+    "message": "Group name"
+  },
+  "titleRemoveGroup": {
+    "message": "Remove group"
+  },
+  "defaultGroupNew": {
+    "message": "New group"
+  },
+  "defaultGroupWeek": {
+    "message": "This Week"
+  },
+  "defaultGroupMonth": {
+    "message": "Last 4 Weeks"
+  },
+  "defaultGroupOlder": {
+    "message": "Older"
+  },
+  "colorBlue": { "message": "Blue" },
+  "colorPurple": { "message": "Purple" },
+  "colorGrey": { "message": "Grey" },
+  "colorYellow": { "message": "Yellow" },
+  "colorOrange": { "message": "Orange" },
+  "colorGreen": { "message": "Green" },
+  "colorCyan": { "message": "Cyan" },
+  "colorPink": { "message": "Pink" },
+  "colorRed": { "message": "Red" }
+}
